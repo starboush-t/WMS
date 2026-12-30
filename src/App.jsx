@@ -139,6 +139,21 @@ const convertMixedRowsToScanningRows = ({ lpn, order, item, description, sourceR
   };
 };
 
+const validateRow = row => {
+  const lpn = text(cell(row, ["LPN"]));
+  const rawQty = text(cell(row, ["UOM Qty", "Quantity", "Qty"]));
+  if (!lpn && !rawQty) return []; // صف بيانات أصناف وليس سطر طلب
+
+  const uom = text(cell(row, ["UOM", "UOM Code", "Unit"]));
+  const qty = num(rawQty);
+  const problems = [];
+  if (!lpn) problems.push("LPN مفقود");
+  if (!text(cell(row, ["Item", "SKU", "Item Code"]))) problems.push("رقم الصنف مفقود");
+  if (findLevelIndex(uom, DEFAULT_LEVELS) < 0) problems.push(uom ? `وحدة غير معروفة: ${uom}` : "الوحدة مفقودة");
+  if (!Number.isInteger(qty) || qty <= 0) problems.push("الكمية يجب أن تكون عدداً صحيحاً أكبر من صفر");
+  return problems;
+};
+
 const demo = [{
   lpn: "01294720", order: "1000636283", trip: "TRIP-105", customer: "Demo Customer", status: "Picked",
   itemGroups: [{
@@ -157,6 +172,7 @@ export default function App() {
   const [history, setHistory] = useState([]);
   const [search, setSearch] = useState("");
   const [fileName, setFileName] = useState("");
+  const [importErrors, setImportErrors] = useState([]);
   const scanRef = useRef(null);
 
   const active = lpns.find(x => x.lpn === activeId) || lpns[0];
