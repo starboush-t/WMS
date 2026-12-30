@@ -209,6 +209,15 @@ export default function App() {
         XLSX.utils.sheet_to_json(workbook.Sheets[name], { defval: "", raw: false })
       );
 
+      const invalid = workbook.SheetNames.flatMap(name =>
+  XLSX.utils.sheet_to_json(workbook.Sheets[name], { defval: "", raw: false }).flatMap(row => {
+    const problems = validateRow(row);
+    return problems.length ? [`${name} - صف ${row.__rowNum__ + 1}: ${problems.join("، ")}`] : [];
+  })
+);
+setImportErrors(invalid);
+if (invalid.length) throw new Error(`تم رفض الملف: ${invalid.length} صف غير صالح (التفاصيل في Data Import)`);
+
       const source = rows.filter(row =>
         text(cell(row, ["LPN"])) &&
         text(cell(row, ["Item", "SKU", "Item Code"])) &&
