@@ -361,7 +361,11 @@ if (invalid.length) throw new Error(`تم رفض الملف: ${invalid.length} �
 
         <Tabs defaultValue="scan">
           <TabsList className="grid h-auto w-full grid-cols-3 rounded-2xl bg-white p-1 shadow-sm"><TabsTrigger value="scan">Scanning</TabsTrigger><TabsTrigger value="import">Data Import</TabsTrigger><TabsTrigger value="history">Audit Trail</TabsTrigger></TabsList>
-
+          {importErrors.length > 0 && (
+            <ul dir="rtl" className="mt-4 rounded-xl bg-red-50 p-4 text-red-800">
+              {importErrors.map(error => <li key={error}>{error}</li>)}
+            </ul>
+          )}
           <TabsContent value="scan" className="mt-5">
             <div className="grid gap-5 xl:grid-cols-[310px_1fr]">
               <Card className="border-0 shadow-sm"><CardHeader><CardTitle>LPN Queue</CardTitle><div className="relative"><Search className="absolute left-3 top-3 h-4 w-4" /><Input value={search} onChange={e => setSearch(e.target.value)} className="pl-9" placeholder="Search LPN or order" /></div></CardHeader><CardContent className="space-y-2">{filtered.map(entry => <button key={entry.lpn} onClick={() => { setActiveId(entry.lpn); setScan(""); }} className={`w-full rounded-xl border p-3 text-left ${active?.lpn === entry.lpn ? "border-blue-300 bg-blue-50" : ""}`}><div className="flex justify-between"><strong>{entry.lpn}</strong><Badge>{entry.status}</Badge></div><p className="text-xs text-slate-500">{entry.order} • {entry.trip}</p></button>)}</CardContent></Card>
